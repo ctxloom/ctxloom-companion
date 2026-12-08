@@ -8,11 +8,11 @@ ignore = []
 
 [licenses]
 version = 2
-# rust-support is Apache-2.0 OR BSD-3-Clause; every license here is permissive.
+# This repository is Apache-2.0 OR BSD-3-Clause; every license here is permissive.
 allow = [
   "Apache-2.0",
   "BSD-3-Clause",
-  # ring, rustls-webpki and untrusted (the local transport's TLS): owner-approved.
+  # Permissive licenses of transitive dependencies.
   "ISC",
   "MIT",
   "Unicode-3.0",
@@ -35,7 +35,13 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# Every crate outside this workspace is from crates.io but tagma-core, the tag
-# model's own parser (owner ruling 2026-11-29: tags are validated by tagma
-# itself), by full commit; a source here is a loosening of the supply chain.
-allow-git = ["https://github.com/benjaminabbitt/tagma"]
+# Every crate outside this workspace is from crates.io but three git
+# dependencies, each by full commit: rust-support (the family's shared
+# substrate), angzarr (the family's one YAML reader) and tagma (the tag model's
+# own parser, which rust-support's coded-diagnostic reads tags with). A source
+# here is a loosening of the supply chain.
+allow-git = [
+  "https://github.com/benjaminabbitt/rust-support",
+  "https://github.com/angzarr-io/angzarr",
+  "https://github.com/benjaminabbitt/tagma",
+]
