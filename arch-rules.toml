@@ -15,3 +15,8 @@ rule = "the contract's wire types are pure: they depend on the core only, never 
 [roles."adapters/driving"]
 allow = ["core/*", "@presentation"]
 rule = "the tool-side adapter depends on the contract and the presentation crate, and on no other adapter"
+
+# The composition root may depend on anything; nothing else lists it, so
+# nothing but the root depends on the root.
+[roles."root/bin"]
+allow = ["*"]

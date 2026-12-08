@@ -109,3 +109,10 @@ hooks-install:
 [no-exit-message]
 test-pkg +packages: (_require-nextest "test-pkg")
     @just --justfile '{{TOP}}/justfile' _run test-pkg "{{packages}}" tests just --justfile '{{TOP}}/justfile' _tests {{packages}}
+
+# Hold a tool's loadout to the companion standard (docs/companion-standard.md),
+# read-only: `just conform <tool> <program>` with the loadout on stdin, e.g.
+# `taskloom loadout --format yaml | just conform taskloom taskloom`.
+[no-exit-message]
+conform tool program:
+    @cargo run -q --manifest-path {{TOP}}/Cargo.toml -p companion-conform -- {{tool}} {{program}}
