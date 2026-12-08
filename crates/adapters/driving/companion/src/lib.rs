@@ -2,13 +2,15 @@
 //! learn what the tool contributes. Two commands make it:
 //!
 //! - `version --format json`: the tool's `name`, `version` and, when it has
-//!   one, its `lock_protocol`, in that order ([`Version`]).
+//!   one, its `lock_protocol`, in that order ([`Version`], the answer the
+//!   `companion-contract` crate defines and a host reads).
 //! - `loadout --format yaml`: the tool's loadout, a YAML document the tool
 //!   owns and this crate prints verbatim ([`loadout`]). yaml is the only
 //!   format it is printed in; asking for another is refused.
 //!
 //! The document's contents are the tool's: this crate neither reads nor
-//! checks them.
+//! checks them. The contract's reader (`companion_contract::parse_loadout`)
+//! is what a tool's own tests hold its document to.
 
 use std::io::Write;
 use std::str::FromStr;
@@ -41,28 +43,32 @@ impl FromStr for Asked {
     }
 }
 
-/// What `version` reports: its fields in this order, `lock_protocol` left
-/// out when 0.
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Version<'a> {
-    pub name: &'a str,
-    pub version: &'a str,
-    #[serde(skip_serializing_if = "is_zero")]
-    pub lock_protocol: u32,
-}
+/// What `version` reports, as a tool prints it: the contract's answer
+/// ([`companion_contract::Version`], which a host reads), rendered as the
+/// presentation formats do.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Version<'a>(companion_contract::Version<'a>);
 
-fn is_zero(n: &u32) -> bool {
-    *n == 0
+impl<'a> Version<'a> {
+    /// The answer of a tool called `name` at `version`; a `lock_protocol` of
+    /// 0 is left out of the JSON.
+    pub fn new(name: &'a str, version: &'a str, lock_protocol: u32) -> Version<'a> {
+        Version(companion_contract::Version::new(
+            name,
+            version,
+            lock_protocol,
+        ))
+    }
 }
 
 impl Render for Version<'_> {
     fn json(&self) -> impl Serialize + '_ {
-        self
+        &self.0
     }
 
     /// The bare version, on its own line.
     fn text(&self, out: &mut dyn Write) -> std::io::Result<()> {
-        writeln!(out, "{}", self.version)
+        self.0.write_text(out)
     }
 }
 

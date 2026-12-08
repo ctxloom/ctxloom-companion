@@ -80,11 +80,7 @@ fn rendered(format: Format, version: &Version) -> String {
 
 #[test]
 fn test_version_json_is_name_version_lock_protocol_in_order() {
-    let v = Version {
-        name: "demo",
-        version: "1.2.3",
-        lock_protocol: 2,
-    };
+    let v = Version::new("demo", "1.2.3", 2);
 
     let raw = rendered(Format::Json, &v);
     let json: serde_json::Value = serde_json::from_str(&raw).expect("json");
@@ -102,11 +98,7 @@ fn test_version_json_is_name_version_lock_protocol_in_order() {
 
 #[test]
 fn test_version_json_leaves_out_a_zero_lock_protocol() {
-    let v = Version {
-        name: "demo",
-        version: "1.2.3",
-        lock_protocol: 0,
-    };
+    let v = Version::new("demo", "1.2.3", 0);
 
     let json: serde_json::Value = serde_json::from_str(&rendered(Format::Json, &v)).expect("json");
 
@@ -118,11 +110,7 @@ fn test_version_json_leaves_out_a_zero_lock_protocol() {
 
 #[test]
 fn test_version_text_is_the_bare_version_line() {
-    let v = Version {
-        name: "demo",
-        version: "1.2.3",
-        lock_protocol: 2,
-    };
+    let v = Version::new("demo", "1.2.3", 2);
 
     assert_eq!(rendered(Format::Text, &v), "1.2.3\n");
 }
