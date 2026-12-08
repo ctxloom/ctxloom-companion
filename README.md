@@ -1,32 +1,25 @@
 # ctxloom-companion
 
-The companion contract of the ctxloom family: what a host program reads from a
-tool it runs to learn what the tool contributes.
+The companion contract of the ctxloom family: what a companion tool answers
+to `version --format json` and `loadout --format yaml`, and what the host
+(ctxloom) reads, defined once.
 
-| Command | Answer |
-|---|---|
-| `<tool> version --format json` | `{"name": "...", "version": "...", "lock_protocol": 2}` (`lock_protocol` left out when 0) |
-| `<tool> loadout --format yaml` | one YAML document: `run:` (a bundle consumed every session) and `init:` (`setup_guidance`, `tooling`, `legacy_context`, `questions`, consumed once at setup) |
+| Crate | Role | What it is |
+|---|---|---|
+| `companion-contract` | `core/domain` | The wire types the host parses: `Version` (the family envelope, the bare form still read), `Loadout` and `parse_loadout`, the standard's constants (`standard`) and `check_conformance`. Pure. |
+| `companion` | `adapters/driving` | The tool side: `write_version`, `loadout`, `Asked`, the refusals. |
+| `companion-conform` | `root/bin` | `<tool> loadout --format yaml \| companion-conform <tool> <program>`. |
 
-## Crates
+The standard every companion follows is `docs/companion-standard.md`.
 
-- `companion-contract` (`crates/core/domain`): the wire types and their
-  (de)serialization and validation, for the host to read and the tool to write:
-  `Version`, `Loadout`, `parse_loadout`, `ContractError`.
-- `companion` (`crates/adapters/driving`): the tool side: render a `Version` as
-  json or text, print a loadout document as yaml.
+What a host does with an answer (which lock protocol is too old, how a
+loadout's `run:` bundle is merged) is the host's policy and stays in the host.
 
-```rust
-// A host reading a tool's answers:
-let answer = companion_contract::Version::from_json(&stdout)?;
-let loadout = companion_contract::parse_loadout(&stdout)?;
+## Commands
 
-// A tool answering:
-companion::loadout(asked, include_str!("loadout.yaml"), &mut std::io::stdout())?;
-presentation::render(&mut std::io::stdout(), format, &companion::Version::new("tool", "1.0.0", 2))?;
-```
+`just build`, `just lint`, `just test`, `just fmt`, `just lint-deps`; the
+others are in `CLAUDE.md`. The gate kit is rust-support's (`gates/`).
 
-## Development
+## Licence
 
-`just build`, `just lint`, `just test`; see `CLAUDE.md`. License: Apache-2.0 OR
-BSD-3-Clause.
+Apache-2.0 OR BSD-3-Clause.
