@@ -1,0 +1,17 @@
+# The architecture lint's rules (`just lint-arch`): which role may depend on
+# which. A crate's role is its directory, crates/<ring>/<role>/<crate>.
+layout = "crates"
+
+[classes]
+# rust-support's shared presentation crate, which the tool-side adapter writes
+# through. It is outside this workspace, so no edge to it is examined; the
+# class says what a driving adapter may name if one is ever vendored here.
+presentation = ["presentation"]
+
+[roles."core/domain"]
+allow = ["core/*"]
+rule = "the contract's wire types are pure: they depend on the core only, never on a program, a process or the tool-side adapter"
+
+[roles."adapters/driving"]
+allow = ["core/*", "@presentation"]
+rule = "the tool-side adapter depends on the contract and the presentation crate, and on no other adapter"

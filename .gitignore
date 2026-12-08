@@ -1,0 +1,5 @@
+/target
+# A developer's local-checkout overrides (a generated local-pins config),
+# never CI's or a fresh clone's.
+/.cargo/config.toml
+/.cargo/local-pins.toml

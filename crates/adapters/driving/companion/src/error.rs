@@ -16,7 +16,7 @@ pub const EN_US: Source = (
 pub const DOCS: (&str, coded_diagnostic::Docs) = (
     env!("CARGO_PKG_NAME"),
     coded_diagnostic::Docs::anchored(concat!(
-        "https://github.com/benjaminabbitt/rust-support/blob/main/docs/diagnostics/",
+        "https://github.com/ctxloom/ctxloom-companion/blob/main/docs/diagnostics/",
         env!("CARGO_PKG_NAME"),
         ".md"
     )),

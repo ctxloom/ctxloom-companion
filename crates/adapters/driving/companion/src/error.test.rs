@@ -120,7 +120,7 @@ fn test_the_docs_anchor_each_code_on_the_crates_page() {
     assert_eq!(
         docs.url("demo-gap"),
         format!(
-            "https://github.com/benjaminabbitt/rust-support/blob/main/docs/diagnostics/{name}.md#demo-gap"
+            "https://github.com/ctxloom/ctxloom-companion/blob/main/docs/diagnostics/{name}.md#demo-gap"
         )
     );
 }
