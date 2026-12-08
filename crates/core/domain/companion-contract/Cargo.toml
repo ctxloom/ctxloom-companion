@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 angzarr-yaml.workspace = true
 coded-diagnostic.workspace = true
+# The family's reader of the envelope every command prints under json.
+diagnostic-read.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

@@ -1,1 +1,12 @@
-{"name":"taskloom","version":"v0.1.0-4bb800b-20261206T033921","lock_protocol":2}
+{
+  "tidemark": 1,
+  "source": "taskloom",
+  "type": "taskloom.cli.v1.Version",
+  "value": {
+    "name": "taskloom",
+    "version": "v0.1.0-4bb800b-20261206T033921",
+    "lock_protocol": 2
+  },
+  "notes": [],
+  "error": null
+}

@@ -18,12 +18,12 @@ use angzarr_yaml::Value;
 
 use crate::ContractError;
 
-/// The sections a loadout may declare.
-pub const TOP_KEYS: [&str; 2] = ["init", "run"];
-/// The fields of the `init:` section.
+pub use crate::standard::{QUESTION_KEYS, TOP_KEYS};
+
+/// The fields of the `init:` section the reader accepts: the standard's
+/// ([`crate::standard::INIT_KEYS`]) and `legacy_context`, which a host reads
+/// but a conforming loadout does not carry.
 pub const INIT_KEYS: [&str; 4] = ["legacy_context", "questions", "setup_guidance", "tooling"];
-/// The fields of one `init.questions` entry.
-pub const QUESTION_KEYS: [&str; 2] = ["id", "prompt"];
 
 /// A tool's advertised loadout.
 #[derive(Clone, PartialEq, Eq, Default, Debug)]
@@ -120,7 +120,7 @@ pub fn parse_loadout(text: &str) -> Result<Loadout, ContractError> {
 /// Parse the YAML. A document start (`---`, the first thing in the text) is
 /// the one marker taken in stride; its line is blanked so that every line
 /// keeps its number.
-fn read(text: &str) -> Result<Value, ContractError> {
+pub(crate) fn read(text: &str) -> Result<Value, ContractError> {
     let mut lines: Vec<&str> = text.split('\n').collect();
     let first = lines.iter().position(|line| {
         let t = line.trim();

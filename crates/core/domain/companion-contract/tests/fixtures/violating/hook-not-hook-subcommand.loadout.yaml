@@ -1,0 +1,41 @@
+run:
+  version: 1.0.0
+  fragments:
+    demo:
+      premise: You are about to build a demo project with the demo tool.
+      content: |
+        # demo: build demo projects
+
+        ## Do
+        - Run `demo build`.
+
+        ## Don't
+        - Edit generated files.
+
+        ## Commands
+        - `demo build`
+
+        ## More
+        `demo --help`
+  hooks:
+    pre_tool:
+      - command: demo
+        args:
+          - pre-tool
+        tool: shell
+        type: command
+  commands:
+    demo-setup:
+      content: |
+        Set up the demo.
+  mcp:
+    demo-server:
+      command: demo
+      args:
+        - serve
+init:
+  setup_guidance: Ask which area the demo covers.
+  questions:
+    - id: area
+      prompt: Which area?
+  tooling: install demo with `just install`.

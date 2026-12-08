@@ -1,0 +1,102 @@
+run:
+  version: 1.0.0
+  fragments:
+    demo:
+      premise: You are about to build a demo project with the demo tool.
+      content: |
+        # demo: build demo projects
+
+        ## Do
+        - Run `demo build`.
+
+        ## Don't
+        - Edit generated files.
+
+        ## Commands
+        - `demo build`
+
+        ## More
+        `demo --help`
+        Line 0 of filler text that pads the fragment out.
+        Line 1 of filler text that pads the fragment out.
+        Line 2 of filler text that pads the fragment out.
+        Line 3 of filler text that pads the fragment out.
+        Line 4 of filler text that pads the fragment out.
+        Line 5 of filler text that pads the fragment out.
+        Line 6 of filler text that pads the fragment out.
+        Line 7 of filler text that pads the fragment out.
+        Line 8 of filler text that pads the fragment out.
+        Line 9 of filler text that pads the fragment out.
+        Line 10 of filler text that pads the fragment out.
+        Line 11 of filler text that pads the fragment out.
+        Line 12 of filler text that pads the fragment out.
+        Line 13 of filler text that pads the fragment out.
+        Line 14 of filler text that pads the fragment out.
+        Line 15 of filler text that pads the fragment out.
+        Line 16 of filler text that pads the fragment out.
+        Line 17 of filler text that pads the fragment out.
+        Line 18 of filler text that pads the fragment out.
+        Line 19 of filler text that pads the fragment out.
+        Line 20 of filler text that pads the fragment out.
+        Line 21 of filler text that pads the fragment out.
+        Line 22 of filler text that pads the fragment out.
+        Line 23 of filler text that pads the fragment out.
+        Line 24 of filler text that pads the fragment out.
+        Line 25 of filler text that pads the fragment out.
+        Line 26 of filler text that pads the fragment out.
+        Line 27 of filler text that pads the fragment out.
+        Line 28 of filler text that pads the fragment out.
+        Line 29 of filler text that pads the fragment out.
+        Line 30 of filler text that pads the fragment out.
+        Line 31 of filler text that pads the fragment out.
+        Line 32 of filler text that pads the fragment out.
+        Line 33 of filler text that pads the fragment out.
+        Line 34 of filler text that pads the fragment out.
+        Line 35 of filler text that pads the fragment out.
+        Line 36 of filler text that pads the fragment out.
+        Line 37 of filler text that pads the fragment out.
+        Line 38 of filler text that pads the fragment out.
+        Line 39 of filler text that pads the fragment out.
+        Line 40 of filler text that pads the fragment out.
+        Line 41 of filler text that pads the fragment out.
+        Line 42 of filler text that pads the fragment out.
+        Line 43 of filler text that pads the fragment out.
+        Line 44 of filler text that pads the fragment out.
+        Line 45 of filler text that pads the fragment out.
+        Line 46 of filler text that pads the fragment out.
+        Line 47 of filler text that pads the fragment out.
+        Line 48 of filler text that pads the fragment out.
+        Line 49 of filler text that pads the fragment out.
+        Line 50 of filler text that pads the fragment out.
+        Line 51 of filler text that pads the fragment out.
+        Line 52 of filler text that pads the fragment out.
+        Line 53 of filler text that pads the fragment out.
+        Line 54 of filler text that pads the fragment out.
+        Line 55 of filler text that pads the fragment out.
+        Line 56 of filler text that pads the fragment out.
+        Line 57 of filler text that pads the fragment out.
+        Line 58 of filler text that pads the fragment out.
+        Line 59 of filler text that pads the fragment out.
+  hooks:
+    pre_tool:
+      - command: demo
+        args:
+          - hook
+          - pre-tool
+        tool: shell
+        type: command
+  commands:
+    demo-setup:
+      content: |
+        Set up the demo.
+  mcp:
+    demo-server:
+      command: demo
+      args:
+        - serve
+init:
+  setup_guidance: Ask which area the demo covers.
+  questions:
+    - id: area
+      prompt: Which area?
+  tooling: install demo with `just install`.

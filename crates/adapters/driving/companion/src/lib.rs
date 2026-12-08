@@ -15,7 +15,7 @@
 use std::io::Write;
 use std::str::FromStr;
 
-use presentation::{Format, Render, UnknownFormat};
+use presentation::{Envelope, Format, Typed, UnknownFormat};
 use serde::Serialize;
 
 mod error;
@@ -44,9 +44,9 @@ impl FromStr for Asked {
 }
 
 /// What `version` reports, as a tool prints it: the contract's answer
-/// ([`companion_contract::Version`], which a host reads), rendered as the
-/// presentation formats do.
-#[derive(Clone, PartialEq, Eq, Debug)]
+/// ([`companion_contract::Version`], which a host reads).
+#[derive(Clone, PartialEq, Eq, Debug, Serialize)]
+#[serde(transparent)]
 pub struct Version<'a>(companion_contract::Version<'a>);
 
 impl<'a> Version<'a> {
@@ -61,15 +61,23 @@ impl<'a> Version<'a> {
     }
 }
 
-impl Render for Version<'_> {
-    fn json(&self) -> impl Serialize + '_ {
-        &self.0
+/// Print the answer to `version --format <format>` as `program`: the bare
+/// version on a line under text, the family envelope around the answer
+/// under json.
+pub fn write_version(
+    out: &mut dyn Write,
+    format: Format,
+    program: &str,
+    version: &Version<'_>,
+) -> std::io::Result<()> {
+    match format {
+        Format::Text => version.0.write_text(out),
+        _ => presentation::write_json(out, &Envelope::answer(program, version, &[])),
     }
+}
 
-    /// The bare version, on its own line.
-    fn text(&self, out: &mut dyn Write) -> std::io::Result<()> {
-        self.0.write_text(out)
-    }
+impl Typed for Version<'_> {
+    const TYPE: &'static str = companion_contract::VERSION_TYPE;
 }
 
 /// Print `document`, the tool's loadout, to `out` as it is (comments and

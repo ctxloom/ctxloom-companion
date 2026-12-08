@@ -1,8 +1,8 @@
 //! The companion contract: `version` and `loadout`.
 
-use presentation::{render, Format};
+use presentation::Format;
 
-use super::{loadout, Asked, LoadoutError, Version};
+use super::{loadout, write_version, Asked, LoadoutError, Version};
 
 const DOCUMENT: &str = "# demo's loadout\nrun:\n  version: 1.0.0\n";
 
@@ -74,36 +74,56 @@ fn test_loadout_a_write_that_breaks_is_an_output_failure() {
 
 fn rendered(format: Format, version: &Version) -> String {
     let mut out = Vec::new();
-    render(&mut out, format, version).expect("written");
+    write_version(&mut out, format, "demo", version).expect("written");
     String::from_utf8(out).expect("utf-8")
 }
 
-#[test]
-fn test_version_json_is_name_version_lock_protocol_in_order() {
-    let v = Version::new("demo", "1.2.3", 2);
+fn envelope(version: &Version) -> (String, serde_json::Value) {
+    let raw = rendered(Format::Json, version);
+    let json = serde_json::from_str(&raw).expect("json");
+    (raw, json)
+}
 
-    let raw = rendered(Format::Json, &v);
-    let json: serde_json::Value = serde_json::from_str(&raw).expect("json");
+#[test]
+fn test_version_json_is_the_family_envelope_around_the_answer() {
+    let (raw, json) = envelope(&Version::new("demo", "1.2.3", 2));
 
     assert_eq!(
         json,
-        serde_json::json!({"name": "demo", "version": "1.2.3", "lock_protocol": 2})
+        serde_json::json!({
+            "tidemark": 1,
+            "source": "demo",
+            "type": companion_contract::VERSION_TYPE,
+            "value": {"name": "demo", "version": "1.2.3", "lock_protocol": 2},
+            "notes": [],
+            "error": null,
+        })
     );
     // serde_json's Value sorts keys, so the order is read from the raw text.
     let at = |key: &str| raw.find(&format!("\"{key}\"")).expect(key);
-    let mut keys = ["name", "version", "lock_protocol"];
+    let mut keys = ["tidemark", "source", "type", "value", "notes", "error"];
     keys.sort_by_key(|k| at(k));
-    assert_eq!(keys, ["name", "version", "lock_protocol"]);
+    assert_eq!(
+        keys,
+        ["tidemark", "source", "type", "value", "notes", "error"]
+    );
+}
+
+#[test]
+fn test_the_answer_is_name_version_lock_protocol_in_order() {
+    let (raw, _) = envelope(&Version::new("demo", "1.2.3", 2));
+
+    let at = |key: &str| raw.find(&format!("\"{key}\"")).expect(key);
+
+    assert!(at("name") < at("version") && at("version") < at("lock_protocol"));
 }
 
 #[test]
 fn test_version_json_leaves_out_a_zero_lock_protocol() {
-    let v = Version::new("demo", "1.2.3", 0);
-
-    let json: serde_json::Value = serde_json::from_str(&rendered(Format::Json, &v)).expect("json");
+    let (_, json) = envelope(&Version::new("demo", "1.2.3", 0));
 
     assert_eq!(
-        json,
+        json["value"],
         serde_json::json!({"name": "demo", "version": "1.2.3"})
     );
 }

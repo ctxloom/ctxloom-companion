@@ -13,10 +13,23 @@ fn test_each_error_says_what_failed_in_its_catalog_english() {
         [
             "the version answer is not a JSON object of the expected shape: expected value at line 1",
             "the version answer has no version",
+            "the version answer is an envelope of a version this reader does not read",
+            "the version answer is an envelope that carries an error, not an answer",
             "the version answer's lock_protocol is not a number from 0 to 4294967295",
             "the loadout is not YAML the reader accepts (line 3): bad indent",
             "the loadout's init.tooling is the wrong shape: expected a string, found a list",
             "the loadout declares neither a run section nor an init section (12 bytes)",
+            "run has a key the companion standard does not allow: description",
+            "the premise of run.fragments.demo does not start with \"You are about to\"",
+            "the premise of run.fragments.demo is 201 characters, over the limit of 200",
+            "the premise of run.fragments.demo is more than one sentence",
+            "the fragment run.fragments.demo is 3001 characters, over the limit of 3000",
+            "the always-loaded fragment run.fragments.note is 401 characters, over the limit of 400",
+            "the fragment run.fragments.demo lacks its skeleton part: ## Commands",
+            "the hook run.hooks.pre_tool[0] gives its command as one string to be split; use command and args",
+            "the hook run.hooks.pre_tool[0] has no args",
+            "the hook run.hooks.pre_tool[0] does not run `<tool> hook <purpose>`",
+            "the hook run.hooks.pre_tool[0] runs other-tool, not demo",
         ]
     );
 }
@@ -33,10 +46,23 @@ fn test_codes_are_prefixed_with_the_crate_name() {
         [
             "companion-contract-version-syntax",
             "companion-contract-version-missing",
+            "companion-contract-version-envelope",
+            "companion-contract-version-failed",
             "companion-contract-version-bad",
             "companion-contract-loadout-syntax",
             "companion-contract-loadout-shape",
             "companion-contract-loadout-empty",
+            "companion-contract-violation-key-not-allowed",
+            "companion-contract-violation-premise-prefix",
+            "companion-contract-violation-premise-too-long",
+            "companion-contract-violation-premise-not-one-sentence",
+            "companion-contract-violation-fragment-too-long",
+            "companion-contract-violation-always-loaded-too-long",
+            "companion-contract-violation-skeleton-missing",
+            "companion-contract-violation-hook-command-is-one-string",
+            "companion-contract-violation-hook-args-missing",
+            "companion-contract-violation-hook-not-hook-subcommand",
+            "companion-contract-violation-hook-wrong-program",
         ]
     );
 }

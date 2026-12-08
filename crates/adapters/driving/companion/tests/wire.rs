@@ -1,9 +1,9 @@
 //! The two sides of the contract meet: what this crate prints, the contract
 //! reads.
 
-use companion::{loadout, Asked, Version};
+use companion::{loadout, write_version, Asked, Version};
 use companion_contract::{parse_loadout, Version as Answer};
-use presentation::{render, Format};
+use presentation::Format;
 
 const LOCAL_PINS_LOADOUT: &str = include_str!(
     "../../../../core/domain/companion-contract/tests/fixtures/local-pins.loadout.yaml"
@@ -11,12 +11,12 @@ const LOCAL_PINS_LOADOUT: &str = include_str!(
 
 fn printed_version(format: Format, version: &Version) -> Vec<u8> {
     let mut out = Vec::new();
-    render(&mut out, format, version).expect("written");
+    write_version(&mut out, format, "demo", version).expect("written");
     out
 }
 
 #[test]
-fn test_the_json_a_tool_prints_is_the_answer_a_host_reads() {
+fn test_the_envelope_a_tool_prints_is_the_answer_a_host_reads() {
     let printed = printed_version(Format::Json, &Version::new("demo", "1.2.3", 2));
 
     let read = Answer::from_json(&printed).expect("the contract reads what the tool prints");
@@ -31,6 +31,17 @@ fn test_a_tool_without_a_lock_protocol_prints_an_answer_that_reads_as_zero() {
     let read = Answer::from_json(&printed).expect("reads");
 
     assert_eq!(read.lock_protocol, 0);
+}
+
+#[test]
+fn test_what_a_tool_prints_is_the_envelope_never_the_bare_answer() {
+    let printed = printed_version(Format::Json, &Version::new("demo", "1.2.3", 2));
+
+    let json: serde_json::Value = serde_json::from_slice(&printed).expect("json");
+
+    assert_eq!(json["tidemark"], 1);
+    assert_eq!(json["value"]["version"], "1.2.3");
+    assert!(json.get("version").is_none(), "{json}");
 }
 
 #[test]

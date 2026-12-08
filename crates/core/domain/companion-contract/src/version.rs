@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::ContractError;
 
+/// The schema name an envelope's `type` carries for a version answer.
+pub const VERSION_TYPE: &str = "companion.v1.Version";
+
 /// What `version` reports: its fields in this order, `lock_protocol` left out
 /// when 0. Borrowed where a tool writes it, owned where a host reads it.
 #[derive(Serialize, Clone, PartialEq, Eq, Debug)]
@@ -15,6 +18,25 @@ pub struct Version<'a> {
     pub version: Cow<'a, str>,
     #[serde(skip_serializing_if = "is_zero")]
     pub lock_protocol: u32,
+}
+
+fn syntax(e: serde_json::Error) -> ContractError {
+    ContractError::VersionSyntax {
+        detail: e.to_string(),
+    }
+}
+
+/// The `value` of an envelope the family's reader reads, which must carry no
+/// error.
+fn envelope_value(document: serde_json::Value) -> Result<serde_json::Value, ContractError> {
+    let envelope = diagnostic_read::Reader::new()
+        .document(document)
+        .ok_or(ContractError::VersionEnvelope)?;
+    match envelope.error {
+        Some(_) => Err(ContractError::VersionFailed),
+        None if envelope.value.is_null() => Err(ContractError::VersionMissing),
+        None => Ok(envelope.value),
+    }
 }
 
 /// The answer as written, before the contract's checks: a null field is a
@@ -43,13 +65,20 @@ impl<'a> Version<'a> {
         }
     }
 
-    /// Read a version answer: a JSON object with a non-empty `version`. A
+    /// Read a version answer: the family envelope around a JSON object with a
+    /// non-empty `version`, or that object bare (the old shape). A
     /// missing `name` is empty and a missing `lock_protocol` is 0; a field
     /// the contract does not name is ignored, so a tool may say more.
     pub fn from_json(bytes: &[u8]) -> Result<Version<'static>, ContractError> {
-        let raw: Raw = serde_json::from_slice(bytes).map_err(|e| ContractError::VersionSyntax {
-            detail: e.to_string(),
-        })?;
+        let document: serde_json::Value = serde_json::from_slice(bytes).map_err(syntax)?;
+        // The envelope carries `tidemark`; an answer without it is the old
+        // bare shape, still read.
+        let answer = if document.get("tidemark").is_some() {
+            envelope_value(document)?
+        } else {
+            document
+        };
+        let raw: Raw = serde_json::from_value(answer).map_err(syntax)?;
         let version = raw
             .version
             .filter(|v| !v.is_empty())

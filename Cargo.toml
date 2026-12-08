@@ -17,6 +17,7 @@ companion-contract = { path = "crates/core/domain/companion-contract" }
 # rev angzarr holds, so a lock holds one of each.
 coded-diagnostic = { git = "https://github.com/benjaminabbitt/rust-support", rev = "93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d" }
 presentation = { git = "https://github.com/benjaminabbitt/rust-support", rev = "93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d" }
+diagnostic-read = { git = "https://github.com/benjaminabbitt/rust-support", rev = "93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d" }
 exit-code = { git = "https://github.com/benjaminabbitt/rust-support", rev = "93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d" }
 
 # The one YAML reader of the family: the loadout is read exactly as the host

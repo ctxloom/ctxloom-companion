@@ -1,0 +1,11 @@
+{
+  "tidemark": 1,
+  "source": "local-pins",
+  "type": "local-pins.cli.v1.Version",
+  "value": {
+    "name": "local-pins",
+    "version": "0.1.0"
+  },
+  "notes": [],
+  "error": null
+}

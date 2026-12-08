@@ -34,6 +34,12 @@ pub enum ContractError {
     VersionSyntax { detail: String },
     /// The version answer has no `version`, or an empty or null one.
     VersionMissing,
+    /// The answer is an envelope (it carries `tidemark`) of a version this
+    /// reader does not read.
+    VersionEnvelope,
+    /// The answer is an envelope that carries an error: the tool did not
+    /// answer.
+    VersionFailed,
     /// A numeric field of the version answer is outside its range.
     VersionBad { field: String },
     /// The loadout text is not YAML the family's reader accepts.
@@ -57,6 +63,8 @@ impl Diagnostic for ContractError {
         match self {
             ContractError::VersionSyntax { .. } => code!("version-syntax"),
             ContractError::VersionMissing => code!("version-missing"),
+            ContractError::VersionEnvelope => code!("version-envelope"),
+            ContractError::VersionFailed => code!("version-failed"),
             ContractError::VersionBad { .. } => code!("version-bad"),
             ContractError::LoadoutSyntax { .. } => code!("loadout-syntax"),
             ContractError::LoadoutShape { .. } => code!("loadout-shape"),
@@ -67,7 +75,9 @@ impl Diagnostic for ContractError {
     fn args(&self) -> Vec<(&str, Arg)> {
         match self {
             ContractError::VersionSyntax { detail } => vec![("detail", detail.as_str().into())],
-            ContractError::VersionMissing => Vec::new(),
+            ContractError::VersionMissing
+            | ContractError::VersionEnvelope
+            | ContractError::VersionFailed => Vec::new(),
             ContractError::VersionBad { field } => vec![("field", field.as_str().into())],
             ContractError::LoadoutSyntax { line, cause } => {
                 vec![("line", (*line).into()), ("cause", cause.as_str().into())]
@@ -84,11 +94,13 @@ impl Diagnostic for ContractError {
 /// One value of every error this crate defines, for the catalog test.
 #[cfg(any(test, feature = "test-support"))]
 pub fn diagnostic_samples() -> Vec<Box<dyn Diagnostic>> {
-    vec![
+    let mut samples: Vec<Box<dyn Diagnostic>> = vec![
         Box::new(ContractError::VersionSyntax {
             detail: "expected value at line 1".to_string(),
         }),
         Box::new(ContractError::VersionMissing),
+        Box::new(ContractError::VersionEnvelope),
+        Box::new(ContractError::VersionFailed),
         Box::new(ContractError::VersionBad {
             field: "lock_protocol".to_string(),
         }),
@@ -101,7 +113,9 @@ pub fn diagnostic_samples() -> Vec<Box<dyn Diagnostic>> {
             detail: "expected a string, found a list".to_string(),
         }),
         Box::new(ContractError::LoadoutEmpty { bytes: 12 }),
-    ]
+    ];
+    samples.extend(crate::conformance::violation_samples());
+    samples
 }
 
 #[cfg(test)]

@@ -1,6 +1,7 @@
 //! The version answer: `version --format json`.
 
 use super::*;
+use crate::VERSION_TYPE;
 
 fn read(text: &str) -> Version<'static> {
     Version::from_json(text.as_bytes()).unwrap_or_else(|e| panic!("{e}"))
@@ -142,4 +143,80 @@ fn test_the_bare_text_form_is_the_version_on_its_own_line() {
         .expect("writes");
 
     assert_eq!(out, b"1.2.3\n");
+}
+
+const ENVELOPE: &str = r#"{"tidemark":1,"source":"demo","type":"companion.v1.Version","value":{"name":"demo","version":"1.2.3","lock_protocol":2},"notes":[],"error":null}"#;
+
+#[test]
+fn test_the_family_envelope_is_read_for_its_answer() {
+    assert_eq!(read(ENVELOPE), Version::new("demo", "1.2.3", 2));
+}
+
+#[test]
+fn test_the_envelope_is_read_pretty_printed_with_a_trailing_newline() {
+    let pretty = serde_json::to_string_pretty(
+        &serde_json::from_str::<serde_json::Value>(ENVELOPE).expect("json"),
+    )
+    .expect("pretty");
+
+    assert_eq!(read(&format!("{pretty}\n")).version, "1.2.3");
+}
+
+#[test]
+fn test_any_tools_type_name_is_read_the_type_names_the_answers_schema_not_a_gate() {
+    let text = ENVELOPE.replace("companion.v1.Version", "taskloom.cli.v1.Version");
+
+    assert_eq!(read(&text).name, "demo");
+}
+
+#[test]
+fn test_the_bare_answer_is_the_old_shape_and_is_still_read() {
+    let old = r#"{"name":"demo","version":"1.2.3","lock_protocol":2}"#;
+
+    assert_eq!(read(old), read(ENVELOPE));
+}
+
+#[test]
+fn test_an_envelope_of_a_version_this_reader_does_not_read_is_refused() {
+    let newer = ENVELOPE.replace(r#""tidemark":1"#, r#""tidemark":2"#);
+
+    assert_eq!(refused(&newer), ContractError::VersionEnvelope);
+}
+
+#[test]
+fn test_an_envelope_that_carries_an_error_is_no_answer() {
+    let failed = ENVELOPE.replace(
+        r#""error":null"#,
+        r#""error":{"tidemark":1,"source":"demo","message":"boom","code":"demo-boom","severity_text":"ERROR","severity_number":17,"tags":[],"children":[],"rendered":"x"}"#,
+    );
+
+    assert_eq!(refused(&failed), ContractError::VersionFailed);
+}
+
+#[test]
+fn test_an_envelope_with_no_value_or_a_value_without_a_version_is_refused_as_missing() {
+    for text in [
+        r#"{"tidemark":1,"source":"demo","type":null,"value":null,"notes":[],"error":null}"#,
+        r#"{"tidemark":1,"source":"demo","type":"t","value":{"name":"demo"},"notes":[],"error":null}"#,
+        r#"{"tidemark":1,"source":"demo","type":"t","value":{"name":"demo","version":""},"notes":[],"error":null}"#,
+    ] {
+        assert_eq!(refused(text), ContractError::VersionMissing, "{text}");
+    }
+}
+
+#[test]
+fn test_an_envelope_value_of_the_wrong_shape_is_refused() {
+    let text = ENVELOPE.replace(r#""lock_protocol":2"#, r#""lock_protocol":-3"#);
+
+    assert_eq!(
+        refused(&text),
+        ContractError::VersionBad {
+            field: "lock_protocol".to_string()
+        }
+    );
+}
+
+#[test]
+fn test_the_answers_schema_name_is_one_constant() {
+    assert_eq!(VERSION_TYPE, "companion.v1.Version");
 }

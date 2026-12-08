@@ -34,15 +34,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "companion-conform"
+version = "0.1.0"
+dependencies = [
+ "companion-contract",
+ "presentation",
+]
+
+[[package]]
 name = "companion-contract"
 version = "0.1.0"
 dependencies = [
  "angzarr-yaml",
  "coded-diagnostic",
+ "diagnostic-read",
  "fluent-syntax",
  "presentation",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "diagnostic-read"
+version = "0.1.0"
+source = "git+https://github.com/benjaminabbitt/rust-support?rev=93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d#93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d"
+dependencies = [
+ "coded-diagnostic",
+ "serde",
+ "serde_json",
+ "tidemark",
 ]
 
 [[package]]

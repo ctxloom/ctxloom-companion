@@ -7,6 +7,9 @@ use companion_contract::{parse_loadout, Version};
 const LOCAL_PINS_LOADOUT: &str = include_str!("fixtures/local-pins.loadout.yaml");
 const TASKLOOM_LOADOUT: &str = include_str!("fixtures/taskloom.loadout.yaml");
 const TASKLOOM_VERSION: &str = include_str!("fixtures/taskloom.version.json");
+const TASKLOOM_VERSION_BARE: &str = include_str!("fixtures/taskloom.version.bare.json");
+const LOCAL_PINS_VERSION: &str = include_str!("fixtures/local-pins.version.json");
+const LTK_VERSION_BARE: &str = include_str!("fixtures/ltk.version.bare.json");
 const STUB_VERSION: &str = include_str!("fixtures/stub.version.json");
 const STUB_LOADOUT: &str = include_str!("fixtures/stub.loadout.yaml");
 
@@ -41,6 +44,30 @@ fn test_the_stub_companions_loadout_reads_as_a_run_section() {
     let lo = parse_loadout(STUB_LOADOUT).expect("reads");
 
     assert!(lo.run.is_some());
+}
+
+#[test]
+fn test_local_pins_envelope_reads_with_no_lock_protocol() {
+    let answer = Version::from_json(LOCAL_PINS_VERSION.as_bytes()).expect("reads");
+
+    assert_eq!(answer.name, "local-pins");
+    assert_eq!(answer.lock_protocol, 0);
+}
+
+#[test]
+fn test_ltks_bare_answer_is_the_old_shape_and_still_reads() {
+    let answer = Version::from_json(LTK_VERSION_BARE.as_bytes()).expect("reads");
+
+    assert_eq!(answer.name, "ltk");
+    assert_eq!(answer.lock_protocol, 2);
+}
+
+#[test]
+fn test_taskloom_bare_answer_is_the_old_shape_and_still_reads() {
+    let bare = Version::from_json(TASKLOOM_VERSION_BARE.as_bytes()).expect("reads");
+    let enveloped = Version::from_json(TASKLOOM_VERSION.as_bytes()).expect("reads");
+
+    assert_eq!(bare.version, enveloped.version);
 }
 
 #[test]
