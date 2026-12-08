@@ -1,0 +1,28 @@
+[package]
+name = "companion-contract"
+version = "0.1.0"
+description = "The companion contract's wire types: the version answer and the loadout document a host reads from a tool, with their serialization and validation"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+angzarr-yaml.workspace = true
+coded-diagnostic.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+presentation = { workspace = true, features = ["test-support"] }
+fluent-syntax.workspace = true
+
+[features]
+# `diagnostic_samples`, for a consumer's catalog test.
+test-support = []
+
+[build-dependencies]
+coded-diagnostic = { workspace = true, features = ["build"] }
+
+[lints]
+workspace = true

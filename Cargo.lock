@@ -3,6 +3,15 @@
 version = 4
 
 [[package]]
+name = "angzarr-yaml"
+version = "0.1.0"
+source = "git+https://github.com/angzarr-io/angzarr?rev=ea648ecfaaa7b813a773ffa373760106003a6fc8#ea648ecfaaa7b813a773ffa373760106003a6fc8"
+dependencies = [
+ "coded-diagnostic",
+ "serde",
+]
+
+[[package]]
 name = "coded-diagnostic"
 version = "0.1.0"
 source = "git+https://github.com/benjaminabbitt/rust-support?rev=93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d#93c5ca7324b2c4c9ff153c6590b2235bf6e04b5d"
@@ -15,9 +24,22 @@ name = "companion"
 version = "0.1.0"
 dependencies = [
  "coded-diagnostic",
+ "companion-contract",
  "exit-code",
  "fluent-syntax",
  "mutants",
+ "presentation",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "companion-contract"
+version = "0.1.0"
+dependencies = [
+ "angzarr-yaml",
+ "coded-diagnostic",
+ "fluent-syntax",
  "presentation",
  "serde",
  "serde_json",
